@@ -21,40 +21,51 @@ function Cart() {
   const handleOrder = async () => {
     try {
       const baseUrl = import.meta.env.VITE_REACT_BASE_URL
-      await axios.post(`${baseUrl}/cart/order`, { userId: user._id })
-      toast.success('Order created successfully', { autoClose: 2000 })
+      await axios.post(`${baseUrl}/cart/order`)
+      toast.success('Order created successfully',{
+        autoClose: 2000
+      })
       dispatch(clearCart())
       navigate('/orders')
     } catch (error) {
       console.error('Order error:', error)
-      toast.error(error.response?.data?.message || 'Failed to create order')
+      toast.error('Failed to create order') 
     }
   }
 
   const handleQuantityChange = async (item, delta) => {
-    const newQty = item.quantity + delta
-    if (newQty < 1) return
-    if (newQty > item.product.stockCount) {
-      toast.error(`Only ${item.product.stockCount} in stock`)
+    const newQuantity = item.quantity + delta
+    const availableStock = item.product.stockCount
+
+    if (newQuantity < 1) return
+    if (newQuantity > availableStock) {
+      toast.error(`Only ${availableStock} in stock`)
       return
     }
+
     try {
       const baseUrl = import.meta.env.VITE_REACT_BASE_URL
-      if (delta === 1) {
-        const res = await axios.post(`${baseUrl}/cart/add`, {
-          productId: item.product._id,
-          userId: user._id,
-        })
-        updateCart(res.data.cart)
-      } else {
-        const res = await axios.post(`${baseUrl}/cart/remove`, {
-          productId: item.product._id,
-          userId: user._id,
-        })
-        updateCart(res.data.cart)
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update quantity')
+      const endpoint = delta > 0 ? '/cart/add' : '/cart/remove'
+      const response = await axios.post(`${baseUrl}${endpoint}`, {
+        productId: item.product._id,
+        ...(delta < 0 && { userId: user._id }),
+      })
+      updateCart(response.data.cart)
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update quantity')
+    }
+  }
+
+  const handleRemoveItem = async (item) => {
+    try {
+      const baseUrl = import.meta.env.VITE_REACT_BASE_URL
+      const response = await axios.post(`${baseUrl}/cart/remove`, {
+        productId: item.product._id,
+        removeAll: true,
+      })
+      updateCart(response.data.cart)
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to remove item')
     }
   }
 
@@ -64,12 +75,13 @@ function Cart() {
         setLoading(false)
         return
       }
-      const baseUrl = import.meta.env.VITE_REACT_BASE_URL
-      const response = await axios.get(`${baseUrl}/cart/${user._id}`)
+      const baseUrl = import.meta.env.VITE_REACT_BASE_URL 
+      const response = await axios.get(`${baseUrl}/cart`)
       if (response.data && Array.isArray(response.data)) {
         updateCart(response.data)
       } else {
         updateCart([])
+        console.error('Invalid cart data received:', response.data)
       }
       setLoading(false)
     } catch (error) {
@@ -157,6 +169,7 @@ function Cart() {
                       <p className="text-red-500 font-bold text-lg mb-4">${item.product.price}</p>
                     </div>
                     <button 
+                      onClick={() => handleRemoveItem(item)}
                       className="text-gray-400 hover:text-red-500 transition-colors"
                       title="Remove item"
                     >
@@ -169,7 +182,7 @@ function Cart() {
                   <div className="flex items-center justify-between">
                     {/* Quantity Controls */}
                     <div className="flex items-center gap-3 bg-gray-700 rounded-lg p-1">
-                      <button
+                      <button 
                         onClick={() => handleQuantityChange(item, -1)}
                         disabled={item.quantity <= 1}
                         className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-600 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
@@ -179,18 +192,18 @@ function Cart() {
                         </svg>
                       </button>
                       <span className="w-8 text-center">{item.quantity}</span>
-                      <button
+                      <button 
                         onClick={() => handleQuantityChange(item, 1)}
                         disabled={item.quantity >= item.product.stockCount}
-                        className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-600 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         title={item.quantity >= item.product.stockCount ? `Max stock: ${item.product.stockCount}` : ''}
+                        className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-600 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                         </svg>
                       </button>
                     </div>
-                    {/* Stock warning */}
+
                     {item.quantity >= item.product.stockCount && (
                       <span className="text-xs text-yellow-400 ml-2">Max stock reached</span>
                     )}

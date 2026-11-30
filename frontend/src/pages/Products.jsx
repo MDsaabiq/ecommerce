@@ -56,7 +56,6 @@ function Products() {
     try {
       await axios.post(`${import.meta.env.VITE_REACT_BASE_URL}/cart/add`, {
         productId: selected._id,
-        userId: user._id,
       })
       toast.success('Added to cart!')
       closeModal()
@@ -119,15 +118,15 @@ function Products() {
       ) : filtered.length === 0 ? (
         <div className="text-center text-gray-400 py-20">No products found in this category.</div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 items-start">
           {filtered.map(product => (
             <div
               key={product._id}
               onClick={() => openModal(product)}
-              className="bg-gray-800 rounded-xl overflow-hidden cursor-pointer group hover:ring-2 hover:ring-red-500 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex flex-col"
+              className="bg-gray-800 rounded-xl cursor-pointer group hover:ring-2 hover:ring-red-500 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex flex-col h-72"
             >
-              {/* Fixed-height image */}
-              <div className="h-48 overflow-hidden flex-shrink-0">
+              {/* Fixed-height image — overflow clipped only on image wrapper */}
+              <div className="h-44 overflow-hidden flex-shrink-0 rounded-t-xl">
                 <img
                   src={product.image}
                   alt={product.name}
@@ -135,11 +134,11 @@ function Products() {
                 />
               </div>
 
-              {/* Card body — fixed layout so all cards are same shape */}
+              {/* Card body — fixed height remainder so all cards are identical */}
               <div className="p-3 flex flex-col flex-1">
                 <p className="text-xs text-red-400 font-medium mb-1">{product.category}</p>
                 <h3 className="text-sm font-semibold text-white leading-tight line-clamp-2 flex-1">{product.name}</h3>
-                <div className="flex items-center justify-between mt-3">
+                <div className="flex items-center justify-between mt-auto pt-2">
                   <span className="text-base font-bold text-white">${product.price}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${product.stockCount > 0 ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                     {product.stockCount > 0 ? 'In Stock' : 'Out of Stock'}
