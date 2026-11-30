@@ -8,33 +8,48 @@ function Register() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    isAdmin: false
   })
   const [error, setError] = useState('')
 
   const handleChange = (e) => {
-    const { name, value } = e.target
+    const { name, value, type, checked } = e.target
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: type === 'checkbox' ? checked : value
     }))
     setError('') // Clearing error when user types  
   }
-   const handleRegister = async (formData) => {
-    try{
-      toast.loading('Registration successful')
+  const handleRegister = async (formData) => {
+    const toastId = toast.loading('Registering...')
+    try {
       const response = await axios.post(`${import.meta.env.VITE_REACT_BASE_URL}/users/register`, formData)
-      if(response.status === 201){
+      if (response.status === 201) {
+        toast.update(toastId, {
+          render: "Registration successful",
+          type: "success",
+          isLoading: false,
+          autoClose: 2000,
+          closeOnClick: true
+        })
         navigate('/login')
-        toast.success('Registration successful')
-        toast.dismiss()
-      }else{
+      } else {
+        toast.dismiss(toastId)
         setError(response.data.message)
       }
-    }catch(error){
+    } catch (error) {
       console.log(error)
+      toast.update(toastId, {
+        render: error.response?.data?.message || "Registration failed",
+        type: "error",
+        isLoading: false,
+        autoClose: 2000,
+        closeOnClick: true
+      })
+      setError(error.response?.data?.message || 'Registration failed')
     }
-   }
+  }
   const handleSubmit = (e) => {
     e.preventDefault()
     
@@ -103,6 +118,19 @@ function Register() {
                 className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border border-gray-700 bg-gray-900 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-netflix-red focus:border-netflix-red transition-colors"
                 placeholder="Password"
               />
+            </div>
+            <div className="flex items-center text-sm sm:text-base pt-1">
+              <input
+                id="isAdmin"
+                name="isAdmin"
+                type="checkbox"
+                checked={formData.isAdmin}
+                onChange={handleChange}
+                className="h-4 w-4 text-netflix-red focus:ring-netflix-red border-gray-700 rounded bg-gray-900 cursor-pointer"
+              />
+              <label htmlFor="isAdmin" className="ml-2 block text-netflix-gray cursor-pointer">
+                Register as Admin
+              </label>
             </div>
           </div>
 
