@@ -123,21 +123,16 @@ function Login() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-sm sm:text-base">
-            <div className="flex items-center">
-              <input
-                id="remember"
-                name="remember"
-                type="checkbox"
-                className="h-4 w-4 text-netflix-red focus:ring-netflix-red border-gray-700 rounded bg-gray-900"
-              />
-              <label htmlFor="remember" className="ml-2 block text-netflix-gray">
-                Remember me
-              </label>
-            </div>
-            <div className="text-netflix-gray hover:text-white transition-colors">
-              <Link to="/forgot-password">Forgot password?</Link>
-            </div>
+          <div className="flex items-center text-sm sm:text-base">
+            <input
+              id="remember"
+              name="remember"
+              type="checkbox"
+              className="h-4 w-4 text-netflix-red focus:ring-netflix-red border-gray-700 rounded bg-gray-900 cursor-pointer"
+            />
+            <label htmlFor="remember" className="ml-2 block text-netflix-gray cursor-pointer">
+              Remember me
+            </label>
           </div>
 
           <div className="pt-2 sm:pt-4">
