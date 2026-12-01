@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const { cloudinary } = require('../config/cloudinary');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
 
 // Configure multer for memory storage
 const storage = multer.memoryStorage();
@@ -12,8 +13,8 @@ const upload = multer({
     }
 });
 
-// Upload image to Cloudinary
-router.post('/', upload.single('image'), async (req, res) => {
+// Upload image to Cloudinary (admin only)
+router.post('/', protect, adminOnly, upload.single('image'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: 'No file uploaded' });

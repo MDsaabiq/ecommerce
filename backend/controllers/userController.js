@@ -3,7 +3,11 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const register = async (req, res) => {
-    const { name, email, password, isAdmin = false } = req.body;
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+        return res.status(400).json({ message: 'Name, email, and password are required' });
+    }
 
     try {
         // Check if user already exists
@@ -16,12 +20,12 @@ const register = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // Create user
-        const user = await User.create({
+        // Force non-admin role on public signup
+        await User.create({
             name,
             email,
             password: hashedPassword,
-            isAdmin
+            isAdmin: false
         });
 
         res.status(201).json({ message: 'User registered successfully' });
@@ -53,7 +57,14 @@ const login = async (req, res) => {
             isAdmin: user.isAdmin
         }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-        res.json({ token,user });
+        const safeUser = {
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            isAdmin: user.isAdmin
+        };
+
+        res.json({ token, user: safeUser });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

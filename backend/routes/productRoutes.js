@@ -1,11 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const cloudinary = require('cloudinary').v2;
-const { getProducts, createProduct, updateProduct, deleteProduct } = require('../controllers/productController');
+const { getProducts, getMyProducts, createProduct, updateProduct, deleteProduct } = require('../controllers/productController');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 
 router.get('/', getProducts);
-router.get('/mine', protect, adminOnly, getProducts);
+router.get('/mine', protect, adminOnly, getMyProducts);
 router.get('/:id', async (req, res) => {
     const Product = require('../models/productModel');
     try {

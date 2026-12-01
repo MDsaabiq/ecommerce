@@ -48,7 +48,6 @@ function Cart() {
       const endpoint = delta > 0 ? '/cart/add' : '/cart/remove'
       const response = await axios.post(`${baseUrl}${endpoint}`, {
         productId: item.product._id,
-        ...(delta < 0 && { userId: user._id }),
       })
       updateCart(response.data.cart)
     } catch (error) {
