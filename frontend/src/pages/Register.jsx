@@ -8,16 +8,15 @@ function Register() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    password: '',
-    isAdmin: false
+    password: ''
   })
   const [error, setError] = useState('')
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target
+    const { name, value } = e.target
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: value
     }))
     setError('') // Clearing error when user types  
   }
@@ -58,8 +57,7 @@ function Register() {
       return
     }
     
-    // TODO: Handle registration logic here
-    console.log('Form submitted:', formData)
+    // Submit registration payload without privileged role fields
     handleRegister(formData)
   }
 
@@ -118,19 +116,6 @@ function Register() {
                 className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border border-gray-700 bg-gray-900 placeholder-gray-400 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-netflix-red focus:border-netflix-red transition-colors"
                 placeholder="Password"
               />
-            </div>
-            <div className="flex items-center text-sm sm:text-base pt-1">
-              <input
-                id="isAdmin"
-                name="isAdmin"
-                type="checkbox"
-                checked={formData.isAdmin}
-                onChange={handleChange}
-                className="h-4 w-4 text-netflix-red focus:ring-netflix-red border-gray-700 rounded bg-gray-900 cursor-pointer"
-              />
-              <label htmlFor="isAdmin" className="ml-2 block text-netflix-gray cursor-pointer">
-                Register as Admin
-              </label>
             </div>
           </div>
 

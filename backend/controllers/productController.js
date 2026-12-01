@@ -1,14 +1,19 @@
 const Product = require('../models/productModel');
 
-
-
-
-
-// Get all products (public or filtered by logged-in owner)
+// Get all products (public)
 const getProducts = async (req, res) => {
     try {
-        const filter = req.user ? { owner: req.user._id } : {};
-        const products = await Product.find(filter);
+        const products = await Product.find({});
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+}
+
+// Get products owned by the logged-in admin
+const getMyProducts = async (req, res) => {
+    try {
+        const products = await Product.find({ owner: req.user._id });
         res.json(products);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -18,8 +23,14 @@ const getProducts = async (req, res) => {
 // Create product (admin only)
 const createProduct = async (req, res) => {
     try {
+        const { name, description, price, image, category, stockCount } = req.body;
         const product = await Product.create({
-            ...req.body,
+            name,
+            description,
+            price,
+            image,
+            category,
+            stockCount,
             owner: req.user._id
         });
 
@@ -37,7 +48,12 @@ const updateProduct = async (req, res) => {
         if (!product) return res.status(404).json({ message: 'Product not found' });
         if (product.owner.toString() !== req.user._id.toString())
             return res.status(403).json({ message: 'Not authorized to edit this product' });
-        const updated = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+
+        const { name, description, price, image, category, stockCount } = req.body;
+        const updates = { name, description, price, image, category, stockCount };
+        Object.keys(updates).forEach((key) => updates[key] === undefined && delete updates[key]);
+
+        const updated = await Product.findByIdAndUpdate(req.params.id, updates, { new: true });
         res.json(updated);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -58,4 +74,4 @@ const deleteProduct = async (req, res) => {
     }
 }
 
-module.exports = { getProducts, createProduct, updateProduct, deleteProduct }; 
+module.exports = { getProducts, getMyProducts, createProduct, updateProduct, deleteProduct };
